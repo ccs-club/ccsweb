@@ -1,0 +1,117 @@
+.mobile-nav {
+  display: none;
+  flex-shrink: 0;
+}
+
+.mobile-nav summary {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--fg-2);
+  cursor: pointer;
+  font-size: 12px;
+  list-style: none;
+}
+
+.mobile-menu-label {
+  line-height: 1;
+}
+
+.mobile-nav summary::-webkit-details-marker {
+  display: none;
+}
+
+/* The bars cross into a close mark once the panel is open, so the control
+   reports its state without relying on the panel appearing as the only cue. */
+.mobile-menu-icon {
+  position: relative;
+  display: block;
+  flex-shrink: 0;
+  width: 15px;
+  height: 11px;
+}
+
+.mobile-menu-icon i {
+  position: absolute;
+  left: 0;
+  display: block;
+  width: 15px;
+  height: 1px;
+  background: currentColor;
+  transition: transform 180ms ease, opacity 140ms ease, top 180ms ease;
+}
+
+.mobile-menu-icon i:nth-child(1) {
+  top: 0;
+}
+
+.mobile-menu-icon i:nth-child(2) {
+  top: 5px;
+}
+
+.mobile-menu-icon i:nth-child(3) {
+  top: 10px;
+}
+
+.mobile-nav[open] .mobile-menu-icon i:nth-child(1) {
+  top: 5px;
+  transform: rotate(45deg);
+}
+
+.mobile-nav[open] .mobile-menu-icon i:nth-child(2) {
+  opacity: 0;
+}
+
+.mobile-nav[open] .mobile-menu-icon i:nth-child(3) {
+  top: 5px;
+  transform: rotate(-45deg);
+}
+
+/* Sized to its content: a percentage width stretched the panel across the
+   nearly full-width phone header and read as a bottom sheet. */
+.mobile-nav-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  display: grid;
+  min-width: 190px;
+  padding: 8px;
+  gap: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow:
+    0 0 0 1px rgba(18, 19, 23, 0.05),
+    0 18px 50px rgba(18, 19, 23, 0.16);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  backdrop-filter: blur(18px) saturate(1.6);
+}
+
+.mobile-nav-panel a {
+  display: flex;
+  min-height: 44px;
+  padding: 10px 12px;
+  align-items: center;
+  border-radius: 14px;
+  color: var(--fg-2);
+  font-size: 13.5px;
+  text-decoration: none;
+}
+
+.mobile-nav-panel a:hover {
+  color: var(--fg);
+}
+
+.mobile-nav-panel a.is-active,
+.mobile-nav-panel a[aria-current="page"] {
+  background: var(--surface-2);
+  color: var(--fg);
+  box-shadow: inset 2px 0 0 var(--green);
+}

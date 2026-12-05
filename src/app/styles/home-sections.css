@@ -1,0 +1,519 @@
+/* The scrolling home page: a particle hero, a drifting photo wall, the club
+   in one sentence with its numbers, program rows, the event spotlight, the
+   latest posts and the join panel. Light, open and large: generous white
+   space, big light-weight headings and rounded media. Imported after the
+   shared layers, so these rules win wherever Home restyles a component. */
+
+.home-page main {
+  overflow-x: clip;
+}
+
+/* Hero: the first screen. A field of dashes turns around the headline. */
+.home-page .hero {
+  min-height: calc(100svh - 72px);
+  padding-bottom: 72px;
+}
+
+.home-page .hero-content {
+  width: min(100%, 1040px);
+}
+
+.hero-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--fg);
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.home-page .hero h1 {
+  margin-top: 28px;
+  font-size: clamp(34px, 8.4vw, 104px);
+  line-height: 1;
+}
+
+.home-page .hero-actions {
+  margin-top: 40px;
+}
+
+.home-page .hero-actions .button {
+  height: 52px;
+  padding: 0 28px;
+  font-size: 16px;
+}
+
+/* Photo wall: two rows of rounded photographs drifting in opposite
+   directions, full colour on the white ground. */
+.home-photos {
+  padding-top: 8px;
+}
+
+.photo-strip {
+  display: grid;
+  gap: clamp(12px, 1.4vw, 20px);
+}
+
+.photo-strip-item {
+  width: clamp(240px, 26vw, 420px);
+  margin: 0;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.photo-strip-item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--dur-slow) var(--ease-out-expo);
+}
+
+.photo-strip-item:hover img {
+  transform: scale(1.05);
+}
+
+/* The club in one sentence, at reading-display size, then its numbers. */
+.home-intro {
+  padding-top: var(--band-pad);
+}
+
+.home-statement {
+  max-width: 24ch;
+  margin: 0;
+  font-size: clamp(28px, 1.2rem + 2.6vw, 52px);
+  font-weight: 550;
+  line-height: 1.14;
+  letter-spacing: -0.035em;
+}
+
+.home-numbers {
+  display: grid;
+  margin-top: clamp(48px, 6vw, 88px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+}
+
+.home-number {
+  display: grid;
+  padding: 28px clamp(16px, 2.4vw, 32px) 0;
+  align-content: start;
+  gap: 10px;
+  border-left: 1px solid var(--line);
+}
+
+.home-number:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+
+.home-number strong {
+  font-size: clamp(44px, 1.4rem + 3.6vw, 84px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.home-number > span {
+  max-width: 22ch;
+  color: var(--fg-3);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* Section headings: a big light title on the left, a short note on the
+   right. */
+.home-section-heading {
+  display: flex;
+  margin-bottom: clamp(32px, 4vw, 56px);
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px 48px;
+  flex-wrap: wrap;
+}
+
+.home-section-heading h2 {
+  margin: 0;
+  max-width: 16ch;
+  font-size: clamp(34px, 1.4rem + 2.4vw, 56px);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+}
+
+.home-section-heading > p {
+  max-width: 40ch;
+  margin: 0;
+  color: var(--fg-3);
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.home-section-heading .section-label {
+  margin-bottom: 14px;
+}
+
+/* Programs: one row each, the words on the left and a large rounded photo
+   on the right. */
+.home-programs {
+  padding-top: var(--band-pad);
+}
+
+.program-rows {
+  display: grid;
+  gap: clamp(16px, 2vw, 24px);
+}
+
+.program-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: clamp(24px, 5vw, 96px);
+  align-items: center;
+}
+
+.program-row-copy {
+  display: grid;
+  justify-items: start;
+}
+
+.program-row-type {
+  color: var(--fg-4);
+  font-family: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+}
+
+.program-row-copy h3 {
+  margin: 14px 0 0;
+  font-size: clamp(30px, 1.2rem + 1.8vw, 44px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+.program-row-copy p {
+  max-width: 40ch;
+  margin: 16px 0 28px;
+  color: var(--fg-3);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.program-row-media {
+  overflow: hidden;
+  aspect-ratio: 5 / 4;
+  border-radius: clamp(20px, 2.2vw, 32px);
+  background: var(--surface-2);
+}
+
+.program-row-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.6s var(--ease-out-expo);
+}
+
+.program-row-media[data-reveal="pending"] img {
+  transform: scale(1.1);
+}
+
+.program-row:hover .program-row-media img {
+  transform: scale(1.03);
+}
+
+/* Event spotlight: one event on a pale panel, with its poster. */
+.home-spotlight {
+  padding-top: var(--band-pad);
+}
+
+.spotlight-card {
+  display: grid;
+  overflow: hidden;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  border-radius: clamp(24px, 2.6vw, 36px);
+  background: var(--surface);
+}
+
+.spotlight-media {
+  position: relative;
+  min-height: 440px;
+  margin: 12px;
+  overflow: hidden;
+  border-radius: clamp(16px, 1.8vw, 26px);
+  background: var(--surface-3);
+}
+
+/* Posters are designed artwork, so the whole poster shows; a blurred copy
+   fills the rest of the frame instead of empty bars. */
+.spotlight-media img {
+  object-fit: contain;
+  transition: transform 1.6s var(--ease-out-expo);
+}
+
+.spotlight-media .spotlight-backdrop {
+  object-fit: cover;
+  filter: blur(36px) saturate(1.2) brightness(0.8);
+  transform: scale(1.2);
+}
+
+.spotlight-card[data-reveal="pending"] .spotlight-poster {
+  transform: scale(1.1);
+}
+
+.spotlight-card:hover .spotlight-poster {
+  transform: scale(1.03);
+}
+
+.spotlight-media-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--fg-4);
+  font-family: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.spotlight-copy {
+  display: flex;
+  padding: clamp(28px, 3.6vw, 60px);
+  flex-direction: column;
+  justify-content: center;
+}
+
+.spotlight-kicker {
+  display: inline-flex;
+  margin: 0;
+  align-items: center;
+  gap: 10px;
+  color: var(--green);
+  font-family: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.spotlight-kicker-latest {
+  color: var(--fg-3);
+}
+
+/* A live event gets a breathing dot. */
+.live-dot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green-bright);
+}
+
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--green-bright);
+  animation: live-ping 1.8s var(--ease-out-expo) infinite;
+}
+
+@keyframes live-ping {
+  to {
+    opacity: 0;
+    transform: scale(3);
+  }
+}
+
+.spotlight-type {
+  margin-top: 24px;
+  color: var(--fg-4);
+  font-family: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.spotlight-copy h2 {
+  margin: 12px 0 0;
+  font-size: clamp(36px, 1.4rem + 2.8vw, 64px);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+
+.spotlight-copy .event-date {
+  margin-top: 16px;
+  color: var(--fg-2);
+  font-family: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 14px;
+}
+
+.spotlight-summary {
+  max-width: 46ch;
+  margin: 20px 0 0;
+  color: var(--fg-3);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.spotlight-details {
+  display: flex;
+  margin: 24px 0 0;
+  gap: 12px 32px;
+  flex-wrap: wrap;
+}
+
+.spotlight-details div {
+  display: grid;
+  gap: 4px;
+}
+
+.spotlight-details dt {
+  color: var(--fg-4);
+  font-family: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.spotlight-details dd {
+  margin: 0;
+  color: var(--fg-2);
+  font-size: 15px;
+}
+
+.spotlight-actions {
+  display: flex;
+  margin-top: 32px;
+  align-items: center;
+  gap: 16px 28px;
+  flex-wrap: wrap;
+}
+
+/* Latest posts: a row of cards under a heading with an "All posts" pill. */
+.home-posts {
+  padding-top: var(--band-pad);
+}
+
+.home-posts-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 1.4vw, 20px);
+}
+
+.home-post {
+  display: flex;
+}
+
+.home-post .facebook-post-card {
+  width: 100%;
+}
+
+/* Join panel on Home: more air above it, and the footer follows. */
+.home-page .join-section {
+  margin-top: var(--band-pad);
+}
+
+@media (max-width: 940px) {
+  .program-row {
+    grid-template-columns: 1fr;
+  }
+
+  .program-row-media {
+    order: -1;
+    aspect-ratio: 16 / 10;
+  }
+
+  .program-rows {
+    gap: 56px;
+  }
+
+  .spotlight-card {
+    grid-template-columns: 1fr;
+  }
+
+  .spotlight-media {
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+  }
+
+  .home-posts-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .home-numbers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-number:nth-child(3) {
+    border-left: 0;
+    padding-left: 0;
+  }
+
+  .home-number:nth-child(n + 3) {
+    margin-top: 28px;
+    border-top: 1px solid var(--line);
+  }
+}
+
+/* Tablet: two posts side by side rather than three stacked full-width
+   cards; the "All posts" pill carries the rest. */
+@media (min-width: 641px) and (max-width: 940px) {
+  .home-posts-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-post:nth-child(3) {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .home-page .hero {
+    padding-bottom: 56px;
+  }
+
+  .home-page .hero-actions .button {
+    height: 48px;
+    padding: 0 22px;
+    font-size: 15px;
+  }
+
+  .home-section-heading {
+    align-items: start;
+  }
+
+  .home-number {
+    padding-right: 8px;
+  }
+
+  .home-number > span {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 380px) {
+  .home-numbers {
+    grid-template-columns: 1fr;
+  }
+
+  .home-number,
+  .home-number:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .home-number:nth-child(n + 2) {
+    margin-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-dot::after {
+    animation: none;
+  }
+}

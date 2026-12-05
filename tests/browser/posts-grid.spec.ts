@@ -40,10 +40,16 @@ const posts = [
     createdTime: "2026-06-01T08:30:00+0000",
     permalinkUrl: "https://www.facebook.com/ccs.cybersec.club/posts/12345678901234004",
   },
+  ...[5, 6].map((index) => ({
+    id: `110700467422954_1234567890123400${index}`,
+    message: `Regular selected update ${index}.`,
+    createdTime: `2026-05-2${index}T08:30:00+0000`,
+    permalinkUrl: `https://www.facebook.com/ccs.cybersec.club/posts/1234567890123400${index}`,
+  })),
 ];
 
 for (const locale of ["en", "mn"] as const) {
-  test(`Facebook posts browse sideways with compact equal-height cards in ${locale}`, async ({ page, isMobile }) => {
+  test(`Facebook posts show as grids of equal-height cards in ${locale}`, async ({ page, isMobile }) => {
     const directory = process.env.CCS_TEST_DIRECTORY;
     if (!directory) throw new Error("Playwright test-store directory is missing.");
     const store = path.join(directory, "facebook-posts.json");
@@ -54,14 +60,16 @@ for (const locale of ["en", "mn"] as const) {
       await writeStore(store, `${JSON.stringify(posts)}\n`);
       await page.goto(`/posts?lang=${locale}`);
 
-      const selected = page.locator(".posts-selected-carousel");
-      const selectedTrack = selected.locator(".facebook-post-track");
-      const information = page.locator(".posts-info-carousel");
+      const selected = page.locator(".posts-selected-grid");
+      const information = page.locator(".posts-info-grid");
 
+      // Tagged posts appear once, under Information, not in both grids.
       await expect(selected.locator(".facebook-post-card")).toHaveCount(4);
-      await expect(selected.locator(".facebook-post-card").first()).toBeVisible();
-      await expect(selectedTrack).toHaveAttribute("aria-label", dictionary.browseSelected);
-      await expect(selectedTrack).toHaveCSS("overflow-x", "auto");
+      // The page streams in: wait until the grid is on screen, not only in
+      // React's hidden holding element, before measuring it.
+      await expect(selected.locator(".facebook-post-message").first()).toBeVisible();
+      await expect(selected).toHaveAttribute("aria-label", dictionary.selected);
+      await expect(selected).not.toContainText("#ccsinfo");
       await expect(information.locator(".facebook-post-card")).toHaveCount(2);
       await expect(information).toContainText("#ccsinfo");
       await expect(information).toContainText("#CCSINFO");
@@ -71,62 +79,35 @@ for (const locale of ["en", "mn"] as const) {
       ));
       expect(infoBand).toBe("none");
 
-      const controls = selected.locator(".facebook-post-carousel-controls button");
-      await expect(controls).toHaveCount(2);
-      const targetSizes = await controls.evaluateAll((buttons) => buttons.map((button) => {
-        const box = button.getBoundingClientRect();
-        return { width: box.width, height: box.height };
-      }));
-      targetSizes.forEach(({ width, height }) => {
-        expect(width).toBeGreaterThanOrEqual(44);
-        expect(height).toBeGreaterThanOrEqual(44);
-      });
-
-      const heights = await selected.locator(".facebook-post-card").evaluateAll((cards) => (
-        cards.map((card) => card.getBoundingClientRect().height)
+      // Every card in a row is the same height, and a long message is clamped
+      // on the card rather than stretching it.
+      const boxes = await selected.locator(".facebook-post-card").evaluateAll((cards) => (
+        cards.map((card) => {
+          const box = card.getBoundingClientRect();
+          return { top: Math.round(box.top + window.scrollY), height: box.height };
+        })
       ));
-      expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(1);
+      const rows = new Map<number, number[]>();
+      for (const box of boxes) rows.set(box.top, [...(rows.get(box.top) ?? []), box.height]);
+      for (const heights of rows.values()) {
+        expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(1);
+      }
       const messageSize = await selected.locator(".facebook-post-message").first().evaluate((message) => ({
         clientHeight: message.clientHeight,
         scrollHeight: message.scrollHeight,
       }));
       expect(messageSize.scrollHeight).toBeGreaterThan(messageSize.clientHeight);
 
-      const next = selected.getByRole("button", { name: dictionary.nextSelected });
-      await expect(next).toBeEnabled();
-      await next.click();
-      await expect.poll(() => selectedTrack.evaluate((track) => track.scrollLeft)).toBeGreaterThan(100);
-
-      await selectedTrack.focus();
-      await page.keyboard.press("Home");
-      await expect.poll(() => selectedTrack.evaluate((track) => track.scrollLeft)).toBeLessThan(40);
-
-      await selected.locator(".facebook-post-read").first().click();
+      const read = selected.locator(".facebook-post-read").first();
+      const readBox = await read.boundingBox();
+      expect(readBox!.height).toBeGreaterThanOrEqual(isMobile ? 44 : 24);
+      await read.click();
       const postDialog = page.locator(".post-details-dialog");
       await expect(postDialog).toBeVisible();
       await expect(postDialog.locator(".post-dialog-message")).toContainText("Long selected-post detail 32.");
       await page.keyboard.press("Escape");
       await expect(postDialog).not.toBeVisible();
-
-      await selectedTrack.focus();
-      await page.keyboard.press("ArrowRight");
-      await expect.poll(() => selectedTrack.evaluate((track) => track.scrollLeft)).toBeGreaterThan(100);
-
-      if (isMobile) {
-        await page.keyboard.press("Home");
-        await expect.poll(() => selectedTrack.evaluate((track) => track.scrollLeft)).toBeLessThan(40);
-        await selectedTrack.scrollIntoViewIfNeeded();
-        const bounds = await selectedTrack.boundingBox();
-        if (!bounds) throw new Error("Facebook post track is not visible.");
-        const cdp = await page.context().newCDPSession(page);
-        const x = bounds.x + bounds.width * 0.75;
-        const y = bounds.y + bounds.height / 2;
-        await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y, id: 1 }] });
-        await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x - 140, y, id: 1 }] });
-        await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-        await expect.poll(() => selectedTrack.evaluate((track) => track.scrollLeft)).toBeGreaterThan(100);
-        await cdp.detach();
-      }
+      await expect(read).toBeFocused();
 
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
     } finally {

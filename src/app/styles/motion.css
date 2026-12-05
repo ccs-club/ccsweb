@@ -1,0 +1,152 @@
+/* Motion layer: scroll reveals, the drifting photo rows and route
+   transitions. Imported last so it can settle every state, and so one
+   reduced-motion block at the bottom turns all of it off. */
+
+/* Smooth scrolling (Lenis) takes over from the browser's own smooth anchor
+   scrolling while it runs. These are the rules Lenis ships in lenis.css. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+html.lenis {
+  scroll-behavior: auto;
+}
+
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+
+.lenis [data-lenis-prevent],
+.lenis [data-lenis-prevent-horizontal] {
+  overscroll-behavior: contain;
+}
+
+/* Reveal: set by <Reveal> only after hydration and only below the fold. */
+[data-reveal] {
+  transition:
+    opacity var(--dur-slow) var(--ease-out-expo),
+    transform var(--dur-slow) var(--ease-out-expo),
+    filter var(--dur-slow) var(--ease-out-expo);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+
+[data-reveal="pending"] {
+  opacity: 0;
+  transform: translate3d(0, 36px, 0);
+  filter: blur(6px);
+}
+
+[data-reveal="in"] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+/* Count-up figures keep their width while the digits change. */
+.count-up {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Marquee: two identical groups side by side; the track moves by exactly one
+   group's width, so the loop has no seam. */
+.marquee {
+  --marquee-gap: clamp(12px, 1.4vw, 20px);
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  gap: var(--marquee-gap);
+  animation: marquee var(--marquee-duration, 60s) linear infinite;
+}
+
+.marquee-reverse .marquee-track {
+  animation-direction: reverse;
+}
+
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+.marquee-group {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--marquee-gap);
+}
+
+@keyframes marquee {
+  to {
+    transform: translate3d(calc(-50% - var(--marquee-gap) / 2), 0, 0);
+  }
+}
+
+/* Route changes: the old page fades out quickly, the new one rises in. */
+::view-transition-old(root) {
+  animation: page-out 160ms ease-in both;
+}
+
+::view-transition-new(root) {
+  animation: page-in 460ms var(--ease-out-expo) 80ms both;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+    filter: blur(4px);
+  }
+}
+
+/* The header is the same on every route, so it holds still. */
+.site-header {
+  view-transition-name: site-header;
+}
+
+::view-transition-group(site-header),
+::view-transition-old(site-header),
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+::view-transition-old(site-header) {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
+  }
+
+  .marquee-track {
+    animation: none;
+  }
+
+  /* A still row still has to show every photo: let it scroll by hand. */
+  .marquee {
+    overflow-x: auto;
+    mask-image: none;
+  }
+
+  .marquee-group[aria-hidden="true"] {
+    display: none;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}

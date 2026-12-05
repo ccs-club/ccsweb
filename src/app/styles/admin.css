@@ -1,0 +1,542 @@
+.admin-page {
+  flex: 1;
+  padding-top: 72px;
+  padding-bottom: 110px;
+}
+
+.admin-login-card {
+  max-width: 600px;
+  margin: 40px auto 0;
+  padding: 38px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.admin-login-card h1,
+.admin-dashboard-header h1 {
+  margin: 25px 0 0;
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
+.admin-login-card > p,
+.admin-dashboard-header p {
+  max-width: 560px;
+  margin: 15px 0 0;
+  color: var(--fg-3);
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.admin-login-form {
+  display: grid;
+  margin-top: 30px;
+  gap: 18px;
+}
+
+.admin-config-note {
+  display: grid;
+  margin-top: 28px;
+  padding: 16px;
+  gap: 6px;
+  border: 1px solid rgba(176, 112, 0, 0.35);
+  border-radius: 8px;
+  background: rgba(255, 193, 7, 0.1);
+  color: #7a4b00;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.admin-config-note span {
+  color: var(--fg-3);
+}
+
+.admin-dashboard-header {
+  display: flex;
+  padding-bottom: 42px;
+  align-items: end;
+  justify-content: space-between;
+  gap: 28px;
+  border-bottom: 1px solid var(--line);
+}
+
+.admin-toolbar {
+  display: flex;
+  margin-top: 42px;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.admin-toolbar h2 {
+  margin: 12px 0 0;
+  font-size: 25px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.form-kicker {
+  color: var(--green);
+  font-family: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+}
+
+.admin-layout {
+  display: grid;
+  margin-top: 24px;
+  grid-template-columns: minmax(230px, 0.34fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.admin-event-list,
+.admin-editor {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.admin-event-list {
+  overflow: hidden;
+}
+
+.admin-list-heading {
+  padding: 16px 17px;
+  border-bottom: 1px solid var(--line);
+  color: var(--fg-4);
+  font-family: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.admin-event-row {
+  display: flex;
+  border-bottom: 1px solid var(--line-2);
+}
+
+.admin-event-row:last-child {
+  border-bottom: 0;
+}
+
+.admin-event-row.is-editing {
+  background: rgba(87, 136, 108, 0.07);
+}
+
+.admin-event-select {
+  min-width: 0;
+  padding: 15px 12px 15px 17px;
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  text-align: left;
+  cursor: pointer;
+}
+
+.admin-event-select:hover {
+  background: var(--surface-2);
+}
+
+.admin-event-select strong,
+.admin-event-select small,
+.admin-event-type {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-event-type {
+  color: var(--green);
+  font-family: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.admin-event-select strong {
+  margin-top: 7px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.admin-event-select small {
+  margin-top: 6px;
+  color: var(--fg-4);
+  font-family: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+}
+
+.admin-delete-button {
+  width: 44px;
+  min-height: 44px;
+  flex-shrink: 0;
+  border: 0;
+  border-left: 1px solid var(--line-2);
+  background: transparent;
+  color: var(--fg-4);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.admin-delete-button:hover {
+  background: rgba(217, 48, 37, 0.08);
+  color: #b3261e;
+}
+
+.admin-delete-button:disabled {
+  cursor: wait;
+  opacity: 0.45;
+}
+
+.admin-empty {
+  margin: 0;
+  padding: 20px 17px;
+  color: var(--fg-4);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.admin-editor {
+  padding: 26px;
+}
+
+.admin-event-form {
+  min-width: 0;
+}
+
+.admin-form-fields {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.admin-form-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.admin-form-heading h2 {
+  margin: 11px 0 0;
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.text-button {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--green);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.text-button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.form-grid {
+  display: grid;
+  margin-top: 26px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.form-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 7px;
+  color: var(--fg-3);
+  font-size: 12px;
+}
+
+.form-field-full {
+  grid-column: 1 / -1;
+}
+
+.admin-optional-fields {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+
+.admin-optional-fields > summary {
+  display: flex;
+  min-height: 44px;
+  padding: 10px 12px;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--fg-2);
+  font-size: 12px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.admin-optional-fields > summary::-webkit-details-marker {
+  display: none;
+}
+
+.admin-optional-fields > summary::after {
+  content: "+";
+  color: var(--fg-4);
+  font-size: 16px;
+}
+
+.admin-optional-fields[open] > summary::after {
+  content: "−";
+}
+
+.admin-optional-fields[open] > .form-grid {
+  margin: 0 12px 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-2);
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 11px;
+  border: 1px solid var(--control-border);
+  border-radius: 7px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.45;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.form-field textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.form-field input::placeholder,
+.form-field textarea::placeholder {
+  color: var(--fg-4);
+  opacity: 1;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+  border-color: var(--green);
+  background: var(--surface);
+}
+
+.form-field small {
+  color: var(--fg-4);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.checkbox-field {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 9px;
+  color: var(--fg-2);
+  font-size: 12px;
+}
+
+.checkbox-field input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--green);
+}
+
+.admin-form-actions {
+  display: flex;
+  margin-top: 26px;
+  gap: 10px;
+}
+
+.admin-form-actions .button,
+.admin-toolbar .button,
+.admin-dashboard-header .button,
+.admin-login-form .button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+
+.admin-notice,
+.admin-error {
+  margin: 18px 0 0;
+  padding: 11px 13px;
+  border-radius: 7px;
+  font-size: 12px;
+}
+
+.admin-notice {
+  border: 1px solid rgba(87, 136, 108, 0.3);
+  background: rgba(87, 136, 108, 0.07);
+  color: var(--green);
+}
+
+.admin-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border: 1px solid rgba(217, 48, 37, 0.35);
+  background: rgba(217, 48, 37, 0.06);
+  color: #b3261e;
+}
+
+.admin-error .text-button {
+  flex-shrink: 0;
+  color: #8c1d18;
+}
+
+.admin-error + .admin-toolbar,
+.admin-notice + .admin-toolbar {
+  margin-top: 28px;
+}
+
+.admin-facebook {
+  margin-top: 64px;
+  padding-top: 42px;
+  border-top: 1px solid var(--line);
+}
+
+.admin-facebook-header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.admin-facebook-header h2 {
+  margin: 12px 0 0;
+  font-size: 25px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.admin-facebook-header p {
+  max-width: 650px;
+  margin: 12px 0 0;
+  color: var(--fg-3);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.admin-facebook .button {
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.admin-facebook-info-hint {
+  margin: 14px 0 0;
+  color: var(--fg-4);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.admin-facebook-grid {
+  display: grid;
+  margin-top: 24px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 20px;
+}
+
+.admin-facebook-panel {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.admin-facebook-panel-heading {
+  display: flex;
+  min-height: 58px;
+  padding: 13px 17px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.admin-facebook-panel-heading h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.admin-facebook-panel-heading span {
+  color: var(--fg-4);
+  font-size: 12px;
+}
+
+.admin-facebook-post {
+  min-width: 0;
+  padding: 16px 17px;
+  border-bottom: 1px solid var(--line-2);
+}
+
+.admin-facebook-post:last-child {
+  border-bottom: 0;
+}
+
+.admin-facebook-message {
+  display: -webkit-box;
+  margin: 9px 0 0;
+  overflow: hidden;
+  color: var(--fg-2);
+  font-size: 12.5px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+
+.admin-facebook-post-actions {
+  display: flex;
+  min-width: 0;
+  margin-top: 10px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.admin-facebook-post-actions a {
+  margin-top: 0;
+  padding-top: 0;
+  font-size: 12px;
+}
+
+.admin-facebook-post-actions .text-button {
+  margin-left: auto;
+}
+
+.admin-facebook-selected {
+  margin-left: auto;
+  color: var(--green);
+  font-size: 12px;
+}

@@ -1,0 +1,189 @@
+/* Design tokens lifted from the reference */
+:root {
+  /* Light and airy: a white ground, near-black ink, and pale cool-grey
+     panels a step below white. Every grey below is checked against the
+     darkest surface it sits on. */
+  --bg: #ffffff;
+  --band: #f8f9fc;
+  --surface: #f8f9fc;
+  --surface-2: #f1f3f8;
+  --surface-3: #e8ebf2;
+  --ink: #121317;
+  --fg: #121317;
+  --fg-2: #25282e;
+  --fg-3: #43464d;
+  --fg-4: #54575f;
+  --line: rgba(18, 19, 23, 0.1);
+  --control-border: #7d828c;
+  /* Boundary colour for controls a user has to identify by their edge. 3.3:1
+     on `--surface-3`, the darkest panel, and better on every other surface. WCAG 1.4.11 asks for
+     3:1 on the boundary, and a hairline tint is not a boundary. */
+  --line-strong: #7d828c;
+  --line-2: rgba(18, 19, 23, 0.06);
+  /* Green as text (4.9:1 on --surface-2), and the logo's bright green and
+     blue for marks that carry no text. */
+  --green: #007a35;
+  --green-bright: #00c950;
+  --blue-bright: #0a8fe0;
+  --accent-gradient: linear-gradient(100deg, #0a74c9 0%, #00917f 55%, #00973f 100%);
+  --radius: 20px;
+  --shell: 1280px;
+
+  /* Fluid type scale. Each step grows with the viewport between a phone
+     floor and a desktop ceiling, so big type stays big without media
+     queries. --step-6 is the display size for hero numbers and headlines. */
+  --step--1: clamp(12.5px, 0.74rem + 0.12vw, 13.5px);
+  --step-0: clamp(15px, 0.9rem + 0.18vw, 17px);
+  --step-1: clamp(17px, 1rem + 0.4vw, 21px);
+  --step-2: clamp(21px, 1.1rem + 0.9vw, 30px);
+  --step-3: clamp(28px, 1.3rem + 1.9vw, 46px);
+  --step-4: clamp(36px, 1.4rem + 3.4vw, 72px);
+  --step-5: clamp(44px, 1.2rem + 5.6vw, 104px);
+  --step-6: clamp(52px, 1rem + 7.4vw, 128px);
+
+  /* Vertical rhythm between full-width bands. */
+  --band-pad: clamp(56px, 2.5rem + 3.5vw, 112px);
+
+  /* Motion. One curve for things arriving, one for things settling. */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 180ms;
+  --dur-base: 420ms;
+  --dur-slow: 900ms;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+:where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+  scroll-padding-bottom: 24px;
+  height: 100%;
+  background: var(--bg);
+  color-scheme: light;
+  overflow-x: clip;
+  /* Base measure the whole page inherits; every explicit line-height in this
+     sheet was authored against it. */
+  line-height: 1.5;
+}
+
+body {
+  margin: 0;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  /* A touch heavier than regular, so body copy holds its own on white. */
+  font-weight: 450;
+  -webkit-font-smoothing: antialiased;
+  /* Keep oversized hero artwork from creating a horizontal scrollbar. Clip,
+     not hidden: `hidden` makes the body a scroll container of its own, and
+     the sticky header then pins to it and scrolls away with the page. */
+  overflow-x: clip;
+}
+
+/* Visually hidden, still announced to screen readers (year event counts). */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The page is not flat white. A very slow, very low-contrast wash of the
+   accent green drifts across the background so the surface has depth
+   without ever competing with content. Two offset layers on long cycles
+   keep it from reading as a single looping animation.
+
+   Sized larger than the viewport with a matching bleed on every side, so
+   the drift has headroom to move inside the frame and never depends on
+   the body clip to stay out of the scroll area. */
+.background-wash {
+  position: fixed;
+  inset: -6%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 70% 50% at 22% 18%,
+      rgba(0, 201, 80, 0.035),
+      transparent 62%
+    ),
+    radial-gradient(
+      ellipse 60% 46% at 82% 76%,
+      rgba(10, 143, 224, 0.03),
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse 90% 60% at 50% 110%,
+      rgba(0, 201, 80, 0.028),
+      transparent 68%
+    );
+  animation: background-drift 34s ease-in-out infinite alternate;
+}
+
+@keyframes background-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(1.5%, -1%, 0) scale(1.03);
+  }
+  100% {
+    transform: translate3d(-1.5%, 1.5%, 0) scale(1.015);
+  }
+}
+
+::selection {
+  background: rgba(0, 201, 80, 0.28);
+  color: var(--ink);
+}
+
+.site-shell {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.section-wrap {
+  width: 100%;
+  max-width: var(--shell);
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  z-index: 100;
+  display: inline-flex;
+  min-height: 44px;
+  padding: 0 16px;
+  align-items: center;
+  transform: translateY(-160%);
+  border-radius: 6px;
+  background: var(--ink);
+  color: #ffffff;
+  font-size: 14px;
+  text-decoration: none;
+  transition: transform 160ms ease;
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}

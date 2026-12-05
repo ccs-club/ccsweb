@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Golos_Text } from "next/font/google";
 import { LocaleProvider } from "./locale-provider";
+import SmoothScroll from "@/components/motion/smooth-scroll";
+import { PageTransitionListener } from "@/components/motion/transition-link";
 import { dictionaries } from "./i18n";
 import { SITE_URL } from "@/lib/site-config";
 import "./globals.css";
@@ -8,7 +10,7 @@ import "./globals.css";
 const golosText = Golos_Text({
   variable: "--font-sans",
   subsets: ["latin", "cyrillic", "cyrillic-ext"],
-  weight: ["400", "500", "600"],
+  // Variable, so the light display weights (450) render exactly.
 });
 
 const geistMono = Geist_Mono({
@@ -46,7 +48,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <div className="background-wash" aria-hidden="true" />
         {/* Error and loading boundaries render outside each page's own
             provider, so the layout one is their locale fallback. */}
-        <LocaleProvider>{children}</LocaleProvider>
+        <LocaleProvider>
+          {children}
+          <SmoothScroll />
+          <PageTransitionListener />
+        </LocaleProvider>
       </body>
     </html>
   );

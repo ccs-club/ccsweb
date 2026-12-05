@@ -1,5 +1,6 @@
 import SiteHeader from "@/app/site-header";
-import { localizedMetadata, localeFromSearchParams } from "@/app/page-metadata";
+import { localizedMetadata } from "@/app/page-metadata";
+import { requestLocale } from "@/app/request-locale";
 import { LocaleProvider } from "@/app/locale-provider";
 import { UnsavedChangesProvider } from "@/app/unsaved-changes";
 import { isAdmin, isAdminConfigured } from "@/lib/admin-auth";
@@ -11,11 +12,11 @@ import AdminClient from "./admin-client";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ searchParams }: PageProps<"/admin">) {
-  return localizedMetadata("admin", localeFromSearchParams(await searchParams));
+  return localizedMetadata("admin", await requestLocale(searchParams));
 }
 
 export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
-  const locale = localeFromSearchParams(await searchParams);
+  const locale = await requestLocale(searchParams);
   const configured = isAdminConfigured();
   const authenticated = configured && (await isAdmin());
   const [events, facebookPosts] = authenticated

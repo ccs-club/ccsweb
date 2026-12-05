@@ -9,9 +9,11 @@ import {
 } from "react";
 import { usePathname } from "next/navigation";
 import { dictionaries, type Dictionary, type Locale } from "./i18n";
+import { writeLocaleCookie } from "./locale-cookie";
 import { pageDescription, pageTitle, type PageName } from "./page-metadata";
 
 const STORAGE_KEY = "ccs-locale";
+const cookieSynced = { done: false };
 const LOCALE_CHANGE_EVENT = "ccs-locale-change";
 const DEFAULT_LOCALE: Locale = "en";
 
@@ -93,6 +95,20 @@ export function LocaleProvider({
   const pathname = usePathname();
 
   useEffect(() => {
+    // Choices saved before the cookie existed lived only in localStorage. Copy
+    // them once so the server can render the right language next time.
+    if (!cookieSynced.done) {
+      cookieSynced.done = true;
+      try {
+        const stored = window.localStorage.getItem(STORAGE_KEY);
+        if (stored === "mn" || stored === "en") writeLocaleCookie(stored);
+      } catch {
+        // Storage is blocked; the URL still carries the language.
+      }
+    }
+  }, []);
+
+  useEffect(() => {
     document.documentElement.lang = locale;
     const dictionary = dictionaries[locale];
     const page: PageName =
@@ -124,6 +140,7 @@ export function LocaleProvider({
 
   const setLocale = (next: Locale) => {
     clientLocale = next;
+    writeLocaleCookie(next);
     try {
       window.localStorage.setItem(STORAGE_KEY, next);
     } catch {

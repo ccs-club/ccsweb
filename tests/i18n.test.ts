@@ -4,7 +4,7 @@ import { dictionaries } from "../src/app/i18n";
 
 test("public page copy is clear and complete in both languages", () => {
   assert.equal(dictionaries.en.hero.description, "CCS is a student club at MUST. We run cybersecurity competitions, give talks, and hold hands-on sessions.");
-  assert.equal(dictionaries.mn.hero.description, "CCS нь ШУТИС-ийн оюутны клуб. Бид мэдээллийн аюулгүй байдлын тэмцээн зохион байгуулж, лекц уншиж, дадлага сургалт явуулдаг.");
+  assert.equal(dictionaries.mn.hero.description, "CCS бол ШУТИС-ийн кибер аюулгүй байдлын оюутны клуб. Бид тэмцээн, илтгэл, практик сургалт зохион байгуулдаг.");
   assert.equal(dictionaries.en.about.pageTitle, "A cybersecurity club for MUST students.");
   assert.equal(dictionaries.en.posts.title, "Updates from CCS.");
   assert.equal(dictionaries.mn.posts.title, "CCS-ийн шинэ мэдээлэл.");

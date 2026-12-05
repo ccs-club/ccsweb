@@ -1,0 +1,196 @@
+/* Responsive */
+@media (max-width: 940px) {
+  .about-copy {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  /* Two per row at this width, three above it, one at 640px. The basis is a
+     floor so the count of photographs never decides the layout. */
+  .gallery-cell:not(.gallery-cell-lead) {
+    flex-basis: 340px;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .main-nav {
+    display: none;
+  }
+
+  .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+  }
+
+  .footer-branding {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .section-wrap {
+    padding: 0 20px;
+  }
+
+  .hero {
+    padding: 40px 20px 32px;
+  }
+
+  .hero h1 {
+    margin-top: 20px;
+    /* "Communication" is 13 characters, which at this face's advance and
+       tracking needs about 8.3em. The 34px floor would push it past the
+       column below roughly 320px, so the size is also capped by the width
+       actually available. Above 640px the padding differs and the clamp
+       never reaches the cap, so the cap is scoped here with it. */
+    font-size: min(clamp(34px, 7.2vw, 76px), calc((100vw - 40px) / 8.45));
+  }
+
+  .hero-description {
+    margin-top: 18px;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  .hero-actions {
+    margin-top: 26px;
+  }
+
+  .about-section,
+  .programs-section {
+    padding-top: 64px;
+    padding-bottom: 64px;
+  }
+
+  .join-inner {
+    padding-top: 72px;
+    padding-bottom: 72px;
+  }
+
+  .page-hero {
+    padding-top: 82px;
+    padding-bottom: 62px;
+  }
+
+  /* "cybersecurity" is 14 characters, about 7.8em at this face. The 34px
+     floor pushes it past the reading column below roughly 300px, so the size
+     is capped by the width available. Every public hero uses the same shape
+     and the same 34px floor, so the cap covers all four. */
+  .page-hero h1,
+  .events-hero h1,
+  .gallery-heading-page h1,
+  .posts-hero h1 {
+    font-size: min(clamp(34px, 6vw, 68px), calc((100vw - 40px) / 7.9));
+  }
+
+  .page-hero + .about-section .about-copy {
+    margin-top: 48px;
+  }
+
+  .gallery-section {
+    padding: 68px 0;
+  }
+
+  .gallery-section-page {
+    padding-top: 82px;
+  }
+
+  .gallery-heading-page h1 {
+    font-size: clamp(30px, 8vw, 44px);
+  }
+
+  .gallery-grid {
+    margin-top: 36px;
+    gap: 14px;
+  }
+
+  .gallery-cell,
+  .gallery-cell-lead {
+    flex: 1 1 100%;
+  }
+
+  .gallery-empty {
+    margin-top: 36px;
+    padding: 28px 18px;
+  }
+
+  .gallery-viewer {
+    width: calc(100vw - 24px);
+    max-height: calc(100svh - 24px);
+  }
+
+  .gallery-viewer-inner {
+    max-height: calc(100svh - 24px);
+  }
+
+  .gallery-viewer-stage {
+    padding: 12px;
+  }
+
+  .gallery-viewer-image {
+    max-height: calc(100svh - 168px);
+  }
+
+  .gallery-viewer-bar {
+    padding: 10px 12px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .gallery-viewer-caption {
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .gallery-viewer-controls {
+    justify-content: flex-end;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .site-footer {
+    padding: 44px 20px;
+  }
+
+  .footer-grid {
+    gap: 32px 20px;
+  }
+
+  .footer-social-links {
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 16px;
+  }
+
+  .footer-contact-links a,
+  .footer-social-links a {
+    font-size: 14.5px;
+  }
+
+  /* Reaches the 44px tap target minimum without changing the type. */
+  .text-link {
+    padding-bottom: 10px;
+  }
+}
+
+/* Two footer columns cannot fit the email address on a phone. */
+@media (max-width: 440px) {
+  .footer-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 360px) {
+  .hero-description {
+    font-size: 14px;
+  }
+
+  .hero-actions {
+    margin-top: 22px;
+  }
+}
+

@@ -1,0 +1,165 @@
+/* Header: a floating glass pill, pinned 12px from the top on every page
+   however far it scrolls. The page shows through it, blurred. Its 8px inset
+   matches the round Join pill inside, so the two curves stay concentric. */
+.site-header {
+  position: sticky;
+  top: 12px;
+  z-index: 50;
+  display: flex;
+  width: min(100% - 24px, 1320px);
+  height: 60px;
+  margin: 12px auto 0;
+  padding: 0 8px 0 18px;
+  align-items: center;
+  gap: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 0 0 1px rgba(18, 19, 23, 0.05),
+    0 14px 36px -20px rgba(18, 19, 23, 0.38);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  backdrop-filter: blur(18px) saturate(1.6);
+}
+
+/* Without a blur the glass would let busy content through; go near-solid. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .site-header {
+    background: rgba(255, 255, 255, 0.94);
+  }
+}
+
+.brand {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+  color: var(--fg);
+  flex-shrink: 0;
+}
+
+.brand-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.brand-copy strong {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.brand-copy small {
+  font-family: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  color: var(--fg-4);
+  letter-spacing: 0.12em;
+}
+
+.main-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+/* 44px at every width, not only below the mobile breakpoint. A tablet or a
+   landscape phone sits above 640px and still gets tapped, and the header is
+   64px tall so the target fits without growing it. */
+.main-nav a {
+  display: inline-flex;
+  min-height: 44px;
+  padding: 0 14px;
+  align-items: center;
+  color: var(--fg-3);
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 160ms ease;
+}
+
+.main-nav a:hover,
+.main-nav a.is-active,
+.main-nav a[aria-current="page"] {
+  color: var(--fg);
+}
+
+.main-nav a.is-active,
+.main-nav a[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 8px;
+  text-decoration-color: var(--green);
+  text-decoration-thickness: 1.5px;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* Language toggle */
+.locale-toggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--fg-4);
+  font-family: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+}
+
+.locale-toggle button {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--fg-4);
+  font: inherit;
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+
+.locale-toggle button:hover {
+  color: var(--fg-2);
+}
+
+.locale-toggle button.is-active {
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-color: var(--green);
+}
+
+.button svg,
+.text-link svg,
+.site-footer svg {
+  width: 13px;
+  height: 13px;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+.header-join {
+  height: 44px;
+  padding: 0 20px;
+  font-size: 14px;
+}
+
+/* Phones get the menu instead; the doubled class outranks `.button`, which
+   loads later. */
+@media (max-width: 640px) {
+  .header-join.header-join {
+    display: none;
+  }
+}

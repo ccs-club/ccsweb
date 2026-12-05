@@ -1,0 +1,141 @@
+/* Footer */
+/* The last thing a visitor reads, so it is scaled above the body rather than
+   shrunk below it: bigger type, larger logo, and room to breathe. */
+.site-footer {
+  position: relative;
+  z-index: 1;
+  padding: 64px 32px 58px;
+  border-top: 1px solid var(--line-2);
+  background: var(--bg);
+  color: var(--fg-4);
+  font-size: 14.5px;
+}
+
+.footer-grid {
+  display: grid;
+  width: 100%;
+  max-width: var(--shell);
+  margin: 0 auto;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 56px;
+}
+
+.footer-branding p {
+  max-width: 340px;
+  margin: 20px 0 0;
+  color: var(--fg-4);
+  font-family: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12.5px;
+  line-height: 1.8;
+  letter-spacing: 0.08em;
+}
+
+.footer-group {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+
+.footer-heading {
+  margin: 0;
+  color: var(--fg-4);
+  font-family: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+.footer-contact-links {
+  display: grid;
+  gap: 5px;
+  font-style: normal;
+}
+
+.footer-contact-links a,
+.footer-social-links a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  color: var(--fg-3);
+  font-size: 15.5px;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+/* Long names stay on one line and the row keeps a predictable column edge,
+   rather than each link sizing itself to its own label. */
+.footer-social-links a {
+  white-space: nowrap;
+}
+
+.footer-contact-links a:hover,
+.footer-social-links a:hover {
+  color: var(--green);
+}
+
+.footer-contact-links a[href^="mailto:"] {
+  overflow-wrap: normal;
+}
+
+/* Social links read as a row of recognisable destinations rather than a list
+   of bare words. The label is the accessible name, so the glyph is decorative
+   and the icon carries no extra text for a screen reader to announce. */
+.footer-social-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, max-content));
+  gap: 2px 26px;
+}
+
+.footer-social-links a {
+  gap: 11px;
+}
+
+.footer-social-links svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  opacity: 0.72;
+  transition: opacity 160ms ease, color 160ms ease;
+}
+
+.footer-social-links a:hover svg {
+  opacity: 1;
+}
+
+.footer-location {
+  gap: 9px !important;
+}
+
+.footer-location svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.footer-brand {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 11px;
+  color: var(--fg-2);
+  text-decoration: none;
+  font-size: 15px;
+  letter-spacing: 0.12em;
+}
+
+/* The name, set as large as the page is wide, closes every page. */
+.footer-wordmark {
+  width: 100%;
+  max-width: var(--shell);
+  margin: clamp(48px, 6vw, 88px) auto 0;
+  color: var(--ink);
+  font-size: clamp(64px, 17.5vw, 248px);
+  font-weight: 700;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+  user-select: none;
+}

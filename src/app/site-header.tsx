@@ -1,12 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import LocaleToggle from "./locale-toggle";
 import { localizedHref, useLocale } from "./locale-provider";
 import { useUnsavedChanges } from "./unsaved-changes";
+import { JOIN_URL } from "@/lib/site-config";
+import TransitionLink from "@/components/motion/transition-link";
 
 function isCurrentPath(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";
@@ -59,7 +60,7 @@ export default function SiteHeader() {
     return navItems.map(({ href, label }) => {
       const active = isCurrentPath(pathname, href);
       return (
-        <Link
+        <TransitionLink
           key={href}
           href={localizedHref(href, locale)}
           onNavigate={onNavigate}
@@ -67,7 +68,7 @@ export default function SiteHeader() {
           aria-current={active ? "page" : undefined}
         >
           {label}
-        </Link>
+        </TransitionLink>
       );
     });
   }
@@ -77,9 +78,9 @@ export default function SiteHeader() {
       <a className="skip-link" href="#main-content">
         {t.nav.skip}
       </a>
-      <Link className="brand" href={localizedHref("/", locale)} onNavigate={onNavigate}>
+      <TransitionLink className="brand" href={localizedHref("/", locale)} onNavigate={onNavigate}>
         <Image
-          src="/ccs-logo.png"
+          src="/ccs-logo-96.webp"
           alt=""
           width={42}
           height={42}
@@ -91,7 +92,7 @@ export default function SiteHeader() {
           <strong>CCS</strong>
           <small>COMPUTER COMMUNICATION SECURITY</small>
         </span>
-      </Link>
+      </TransitionLink>
 
       <nav className="main-nav" aria-label={t.nav.menu}>
         {renderNavLinks()}
@@ -99,6 +100,9 @@ export default function SiteHeader() {
 
       <div className="nav-actions">
         <LocaleToggle />
+        <a className="button button-primary header-join" href={JOIN_URL} target="_blank" rel="noreferrer">
+          {t.hero.secondaryCta}
+        </a>
       </div>
 
       <details className="mobile-nav" ref={mobileNavRef}>

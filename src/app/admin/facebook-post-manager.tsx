@@ -3,35 +3,11 @@
 import { useMemo, useState } from "react";
 import { ArrowIcon } from "@/app/icons";
 import { useLocale } from "@/app/locale-provider";
+import { formatTimestamp as formatPostDate, normalizeTimestamp } from "@/lib/dates";
 import {
   normalizeFacebookPost,
   type FacebookPost,
 } from "@/lib/facebook-post-types";
-
-const MONTHS_EN = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-] as const;
-
-function formatPostDate(value: string, locale: "en" | "mn"): string {
-  const date = new Date(value);
-  const day = date.getUTCDate();
-  const month = date.getUTCMonth();
-  const year = date.getUTCFullYear();
-
-  if (locale === "mn") return `${year} оны ${month + 1} дүгээр сарын ${day}`;
-  return `${MONTHS_EN[month]} ${day}, ${year}`;
-}
 
 async function readResponse(response: Response): Promise<Record<string, unknown>> {
   try {
@@ -77,7 +53,7 @@ function FacebookPostCard({
 
   return (
     <article className="admin-facebook-post">
-      <time className="admin-facebook-date" dateTime={post.createdTime}>{date}</time>
+      <time className="admin-facebook-date" dateTime={normalizeTimestamp(post.createdTime)}>{date}</time>
       <p className="admin-facebook-message">{preview || imageOnly}</p>
       <div className="admin-facebook-post-actions">
         <a href={post.permalinkUrl} target="_blank" rel="noreferrer">

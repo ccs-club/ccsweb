@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import {
   BoxIcon,
   DiscordIcon,
@@ -11,6 +10,7 @@ import {
   YouTubeIcon,
 } from "./icons";
 import { localizedHref, useLocale } from "./locale-provider";
+import TransitionLink from "@/components/motion/transition-link";
 
 const socialLinks = [
   {
@@ -23,7 +23,7 @@ const socialLinks = [
     href: "https://www.instagram.com/sict_ccsclub/",
     Icon: InstagramIcon,
   },
-  { name: "Discord", href: "https://discord.gg/egsZnzur", Icon: DiscordIcon },
+  { name: "Discord", href: "https://discord.gg/KCYVRuTxj", Icon: DiscordIcon },
   {
     name: "YouTube",
     href: "https://www.youtube.com/@computercommunicationsecur3464",
@@ -43,9 +43,9 @@ export default function SiteFooter() {
     <footer className="site-footer">
       <div className="footer-grid">
         <div className="footer-branding">
-          <Link className="footer-brand" href={localizedHref("/", locale)}>
+          <TransitionLink className="footer-brand" href={localizedHref("/", locale)}>
             <Image
-              src="/ccs-logo.png"
+              src="/ccs-logo-96.webp"
               alt=""
               width={40}
               height={40}
@@ -54,7 +54,7 @@ export default function SiteFooter() {
               unoptimized
             />
             <span>CCS CLUB</span>
-          </Link>
+          </TransitionLink>
           <p>{t.footer.tagline}</p>
         </div>
 
@@ -63,11 +63,7 @@ export default function SiteFooter() {
           <address className="footer-contact-links">
             <a href="tel:+97694225500">9422 5500</a>
             <a href="tel:+97695851384">9585 1384</a>
-            <a href="mailto:sict.ccsclub@gmail.com">
-              sict.ccsclub@
-              <wbr />
-              gmail.com
-            </a>
+            <a href="mailto:sict.ccsclub@gmail.com">sict.ccsclub@gmail.com</a>
             <a
               className="footer-location"
               href="https://maps.app.goo.gl/WyeWjZngR8Bt5tyL6"
@@ -92,6 +88,9 @@ export default function SiteFooter() {
           </nav>
         </div>
       </div>
+      <p className="footer-wordmark" aria-hidden="true">
+        CCS Club
+      </p>
     </footer>
   );
 }

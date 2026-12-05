@@ -5,7 +5,7 @@
 A from-scratch rewrite of the CCS (Computer / Communication / Security) student
 club site at `sict-ccs.club`.
 
-Stack: **Next.js 16.3.6 (App Router, Turbopack) + TypeScript + Tailwind v4**.
+Stack: **Next.js 16.3.6 (App Router, Turbopack) + TypeScript + plain CSS**.
 
 ```bash
 npm run dev     # http://localhost:3000  (use localhost, not 127.0.0.1)
@@ -118,7 +118,7 @@ They were never used — the connector uses OAuth, not pasted cookies.
 | `src/app/i18n.ts` | **All site copy**, EN + MN. Edit copy here, never in `page.tsx` |
 | `src/app/locale-provider.tsx` | Locale state + localStorage persistence |
 | `src/app/locale-toggle.tsx` | EN/MN switch in the header |
-| `src/app/globals.css` | Entire design system, plain CSS + Tailwind import |
+| `src/app/globals.css` | Ordered imports of the plain-CSS files in `src/app/styles/` |
 | `src/lib/events.ts` | Server-side validated JSON event store |
 | `src/lib/admin-auth.ts` | Signed HTTP-only admin session auth |
 | `src/app/events/` | Public event archive and client-side year filters |
@@ -185,6 +185,11 @@ earlier coloured comet version read as a different idea entirely.
 
 ## Design
 
+> **Superseded (December 2026).** The site moved to a light design modelled on
+> `antigravity.google`; see "Redesign" below and the README's design notes.
+> The table and the matrix-logo notes above describe the earlier dark site,
+> and `matrix-logo.tsx`/`matrix-field.tsx` no longer exist.
+
 Derived from `haruulzangi.mn`, which the club's own design was referencing.
 
 | Token | Value |
@@ -198,8 +203,8 @@ Derived from `haruulzangi.mn`, which the club's own design was referencing.
 | Type | Geist Mono throughout, weight 400, letter-spaced |
 | Content width | 1180px |
 
-Everything is custom CSS in `globals.css`. Tailwind is imported but the markup
-uses semantic class names rather than utility soup, because the reference
+Everything is custom CSS in `src/app/styles/`, imported in order by
+`globals.css`. The markup uses semantic class names rather than utility soup, because the reference
 design is component-shaped and reads better that way.
 
 ## i18n
@@ -248,3 +253,25 @@ the matrix changes ~91% of its cells between frames (genuinely animated).
 ## Other things not built
 
 - News section (the original has MUST-CTF 2023 / 2024 posts)
+
+### Redesign: bigger, fuller, alive (in progress)
+
+- Direction: light, in the style of `antigravity.google` (white ground, big
+  weight-450 headings, pill buttons, rounded media, particle fields, giant
+  footer wordmark), using CCS's own logo colours. No black backgrounds.
+- Done: the light tokens for every page and admin, the shared foundation
+  (fluid type and spacing tokens, `--shell: 1280px`, `src/components/motion/*`,
+  Lenis smooth scroll, page crossfades through `TransitionLink`), the new
+  scrolling Home page, and About, Events and Posts in the same style
+  (`src/app/styles/pages.css`): particle openings, About on Home's program
+  rows, and full grids instead of carousels for events and posts.
+- Type is heavy on purpose (headings 600–650, body 450): the user found the
+  first light pass "too light" and chose heavier type over a darker colour.
+- Next: re-enabling `/gallery`.
+- Don't put state above the pages that changes on mount (context values in
+  the root layout). It makes React drop a page's streamed HTML while it is
+  still hydrating and render the page a second time. See the comment in
+  `src/components/motion/smooth-scroll.tsx`.
+- The admin "draft survives session expiry" browser test changes shared data,
+  so it fails under `--repeat-each`, at the last commit too. Run it once per
+  test server.

@@ -1,0 +1,343 @@
+/* About, Events and Posts in the same language as Home: a particle-framed
+   opening with a big heavy title, then full grids of rounded cards. Imported
+   after the older page sheets, so these rules settle every shared selector. */
+
+/* Opening: the particle field sits behind the top of the page and fades out
+   before the reading content starts. */
+.page-opening {
+  position: relative;
+  isolation: isolate;
+}
+
+.page-particles {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: min(720px, 100%);
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom, #000 50%, transparent);
+}
+
+.page-particles .particle-field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.public-page :is(.page-hero, .events-hero, .posts-hero) {
+  padding-top: clamp(56px, 2rem + 6vw, 136px);
+}
+
+.public-page :is(.page-hero, .events-hero, .posts-hero) h1 {
+  max-width: 15ch;
+  font-size: clamp(34px, 1rem + 5vw, 88px);
+  font-weight: 650;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+}
+
+.public-page :is(.page-hero, .events-hero, .posts-hero) > p {
+  max-width: 46ch;
+  color: var(--fg-3);
+  font-size: 18px;
+  line-height: 1.65;
+}
+
+/* Section headings share Home's scale. */
+.public-page :is(.events-section-heading, .posts-section-heading, .programs-heading) h2,
+.public-page .about-copy h2 {
+  font-size: clamp(32px, 1.2rem + 2.4vw, 56px);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+}
+
+.public-page .about-copy h2 span {
+  color: var(--fg-4);
+}
+
+.public-page .section-label {
+  font-weight: 500;
+}
+
+/* About: the same full width as the program rows below, with a wide
+   rounded photo, the story, and the numbers as a ledger. */
+.about-page .about-opening {
+  max-width: var(--shell);
+  padding-top: 0;
+}
+
+.about-page .about-opening-photo img {
+  max-height: 620px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 0;
+  border-radius: clamp(20px, 2.4vw, 32px);
+}
+
+.about-page .about-details {
+  max-width: 64ch;
+}
+
+.about-page .about-details p {
+  color: var(--fg-3);
+}
+
+.about-page .about-opening .stat strong {
+  font-size: clamp(36px, 1.2rem + 2.4vw, 56px);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+}
+
+.about-page .about-opening .stat span {
+  color: var(--fg-3);
+  font-size: 15px;
+}
+
+/* The program rows and the join panel run the full width, as on Home. */
+.about-page .programs-section {
+  max-width: var(--shell);
+  padding-top: var(--band-pad);
+  padding-bottom: 0;
+}
+
+.about-page .programs-heading {
+  margin-bottom: clamp(32px, 4vw, 56px);
+}
+
+.about-page .join-section {
+  margin-top: var(--band-pad);
+}
+
+.about-page .join-inner {
+  max-width: var(--shell);
+}
+
+/* Events: the counts beside the title, at display size. */
+.events-page .events-stats strong {
+  font-size: clamp(34px, 1rem + 2.4vw, 56px);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+}
+
+.events-page .events-stats span {
+  color: var(--fg-3);
+  font-size: 14.5px;
+}
+
+/* Year filter: a row of pills; the chosen one is filled. */
+.public-page .year-grid {
+  gap: 8px;
+}
+
+.public-page .year-grid button {
+  display: inline-flex;
+  min-height: 42px;
+  padding: 0 18px;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--fg);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 550;
+  letter-spacing: 0;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.public-page .year-grid button:hover {
+  background: var(--surface-3);
+}
+
+.public-page .year-grid button.is-active {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.public-page .year-grid button.is-active .year-count {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* Cards: a pale rounded panel with the cover inset, lifting on hover. */
+.public-page .event-card,
+.public-page .facebook-post-card {
+  padding: 8px;
+  border: 0;
+  border-radius: clamp(20px, 2vw, 28px);
+  background: var(--surface);
+  transition:
+    transform var(--dur-base) var(--ease-out-expo),
+    box-shadow var(--dur-base) ease;
+}
+
+.public-page .event-card:hover,
+.public-page .facebook-post-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 22px 44px -28px rgba(18, 19, 23, 0.4);
+}
+
+.public-page .event-card .event-cover,
+.public-page .facebook-post-card .facebook-post-image {
+  overflow: hidden;
+  border-radius: clamp(14px, 1.4vw, 20px);
+}
+
+.public-page .event-card-body {
+  padding: 18px 14px 12px;
+}
+
+.public-page .event-card h3 {
+  font-size: clamp(20px, 1rem + 0.5vw, 24px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.public-page .facebook-post-body {
+  padding: 16px 12px 10px;
+}
+
+/* The archive and the post lists: every item at once, in a grid. */
+.event-archive-grid,
+.facebook-post-grid {
+  display: grid;
+  margin: 40px 0 0;
+  padding: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 1.6vw, 22px);
+  list-style: none;
+}
+
+.event-archive-item,
+.facebook-post-item {
+  display: flex;
+  min-width: 0;
+}
+
+.event-archive-item > .event-preview,
+.facebook-post-item > .facebook-post-card {
+  width: 100%;
+}
+
+/* Detail and read buttons are pale pills, sized to their label. The event
+   one still opens the details from anywhere on the card. */
+.public-page .event-preview-open {
+  align-self: flex-start;
+  margin-top: 16px;
+}
+
+.public-page .event-preview-open,
+.public-page .facebook-post-read {
+  display: inline-flex;
+  min-height: 40px;
+  margin-top: 16px;
+  padding: 0 18px;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 550;
+  text-decoration: none;
+}
+
+.public-page .event-preview-open:hover,
+.public-page .facebook-post-read:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #ffffff;
+}
+
+/* Dialogs: a rounded white sheet over a soft dimmed page. */
+.public-page .event-details-dialog {
+  border: 0;
+  border-radius: clamp(20px, 2.4vw, 32px);
+  box-shadow: 0 40px 100px -40px rgba(18, 19, 23, 0.45);
+}
+
+.public-page .event-details-dialog .event-card {
+  background: var(--bg);
+}
+
+.public-page .event-details-dialog .event-card:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.public-page .event-dialog-toolbar button {
+  border-color: var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+
+/* Wide screens show the dashed shield beside the title: the fade starts
+   below it, so the shield keeps its point. */
+@media (min-width: 900px) {
+  .page-particles {
+    mask-image: linear-gradient(to bottom, #000 min(440px, 80%), transparent);
+  }
+}
+
+/* Phones and tablets: the opening stacks, so text spans the field. The field
+   frames the title only, and stays faint, so the intro reads on a clear
+   ground. */
+@media (max-width: 940px) {
+  .page-particles {
+    height: 300px;
+    opacity: 0.45;
+    mask-image: linear-gradient(to bottom, #000 35%, transparent);
+  }
+}
+
+@media (max-width: 940px) {
+  .event-archive-grid,
+  .facebook-post-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .event-archive-grid,
+  .facebook-post-grid {
+    grid-template-columns: 1fr;
+  }
+
+
+  .public-page .event-preview-open,
+  .public-page .facebook-post-read {
+    min-height: 44px;
+  }
+}
+
+/* The smallest phones: the longest title words ("cybersecurity",
+   "мэдээллийн") still fit the reading column at the heavy weight. */
+@media (max-width: 320px) {
+  .public-page :is(.page-hero, .events-hero, .posts-hero) h1 {
+    font-size: 26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-page .event-card:hover,
+  .public-page .facebook-post-card:hover {
+    transform: none;
+  }
+}
+
+/* 404: the opening fills most of the first screen, so the footer does not
+   ride up under a short message. */
+.not-found-page .page-hero {
+  min-height: min(72svh, 720px);
+  padding-bottom: var(--band-pad);
+}
+
+.not-found-page .hero-actions {
+  margin-top: 32px;
+  justify-content: flex-start;
+}

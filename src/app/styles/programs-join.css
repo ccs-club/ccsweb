@@ -1,0 +1,86 @@
+/* Programs heading on About; the rows themselves are styled with Home's. */
+.programs-heading h2 {
+  margin-top: 30px;
+}
+
+/* Join: a rounded panel inset from the page edge, the invitation on the
+   left and a particle field turning on the right. */
+.join-section {
+  position: relative;
+  padding: 0 clamp(8px, 1.2vw, 16px);
+}
+
+.join-panel {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  min-height: clamp(420px, 38vw, 560px);
+  display: flex;
+  align-items: center;
+  border-radius: clamp(24px, 2.6vw, 36px);
+  background:
+    radial-gradient(70% 90% at 82% 50%, rgba(0, 201, 80, 0.08), transparent 70%),
+    var(--surface);
+}
+
+.join-panel .particle-field {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  /* The copy sits on the left: the dashes fade out behind it. */
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.2) 40%, #000 68%);
+}
+
+/* Phones stack the copy across the whole panel: keep only a corner of
+   dashes, top right, clear of the text. */
+@media (max-width: 640px) {
+  .join-panel .particle-field {
+    mask-image: radial-gradient(circle at 100% 0%, #000 0%, rgba(0, 0, 0, 0.35) 28%, transparent 46%);
+  }
+}
+
+.join-inner {
+  width: 100%;
+  max-width: var(--shell);
+  margin: 0 auto;
+  padding: 64px 32px;
+}
+
+.join-inner h2 {
+  max-width: 11ch;
+  margin-top: 20px;
+  font-size: clamp(40px, 6vw, 80px);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+}
+
+.join-inner h2 span {
+  background: var(--accent-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.join-inner > p {
+  max-width: 440px;
+  margin: 20px 0 0;
+  color: var(--fg-3);
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+.join-inner .hero-actions {
+  margin-top: 30px;
+  justify-content: flex-start;
+  gap: 16px;
+}
+
+.join-coming-soon {
+  align-self: center;
+  color: var(--fg-3);
+  font-size: 14px;
+}

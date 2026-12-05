@@ -52,6 +52,29 @@ const STATUS_ORDER: Record<EventStatus, number> = {
   ended: 2,
 };
 
+/**
+ * The status visitors see. Dates can only move an event forward (upcoming to
+ * ongoing to ended), so an event nobody updated still ends on time, while an
+ * admin can still mark one ended early. `today` is `YYYY-MM-DD`.
+ */
+export function effectiveEventStatus(event: Event, today: string): EventStatus {
+  const lastDay = event.endDate ?? event.date;
+  const fromDates: EventStatus =
+    today > lastDay ? "ended" : today >= event.date ? "ongoing" : "upcoming";
+  return STATUS_ORDER[fromDates] > STATUS_ORDER[event.status]
+    ? fromDates
+    : event.status;
+}
+
+export function withEffectiveStatus(events: Event[], today: string): Event[] {
+  return sortEvents(
+    events.map((event) => {
+      const status = effectiveEventStatus(event, today);
+      return status === event.status ? event : { ...event, status };
+    }),
+  );
+}
+
 /* Upcoming first by soonest date, ended last by newest date first. Shared by
    the server store and the admin list; lives here because the store module
    imports node:fs and cannot enter a client bundle. */

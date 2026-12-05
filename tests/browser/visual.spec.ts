@@ -99,7 +99,7 @@ test("public hero headings keep their longest word inside the reading column", a
 });
 
 test("the header wordmark never overlaps the language control", async ({ page }) => {
-  for (const width of [240, 250, 280, 320, 390]) {
+  for (const width of [240, 250, 260, 270, 280, 320, 360, 390]) {
     await page.setViewportSize({ width, height: 844 });
     for (const locale of ["en", "mn"]) {
       await page.goto(`/?lang=${locale}`);
@@ -119,10 +119,17 @@ test("the header wordmark never overlaps the language control", async ({ page })
         const wordmark = document.querySelector(".brand-copy strong");
         const language = document.querySelector(".locale-toggle button");
         const wordmarkRight = paint(wordmark);
-        const languageRight = paint(language);
+        // The toggle's text starts here: the wordmark has to end before it.
+        let languageLeft: number | null = null;
+        if (language) {
+          const range = document.createRange();
+          range.selectNodeContents(language);
+          const box = range.getBoundingClientRect();
+          languageLeft = box.width > 0 ? box.left : null;
+        }
         const menu = document.querySelector("details.mobile-nav summary")!.getBoundingClientRect();
         return {
-          overlap: wordmarkRight === null || languageRight === null ? null : wordmarkRight - languageRight,
+          overlap: wordmarkRight === null || languageLeft === null ? null : wordmarkRight - languageLeft,
           wordmarkHidden: !wordmark || getComputedStyle(wordmark.parentElement!).display === "none",
           menuRight: menu.right,
           menuHeight: menu.height,
@@ -167,7 +174,7 @@ test("admin metadata never renders below 12px", async ({ page }) => {
 test("the events hero states the exact archive count", async ({ page }) => {
   for (const locale of ["en", "mn"]) {
     await page.goto(`/events?lang=${locale}`);
-    await expect(page.locator(".event-preview-track")).toBeVisible();
+    await expect(page.locator(".event-archive-grid")).toBeVisible();
     const counts = {
       hero: (await page.locator(".events-stats strong").first().textContent())?.trim(),
       filter: (await page.locator(".year-grid button .year-count").first().textContent())?.trim().replace(/[()]/g, ""),
@@ -224,99 +231,51 @@ test("footer social links reflow before labels clip at 280px", async ({ page }) 
   }
 });
 
-test("home hero compacts before shallow desktop clipping", async ({ page }) => {
-  for (const locale of ["en", "mn"]) {
-    await page.setViewportSize({ width: 1366, height: 570 });
-    await page.goto(`/?lang=${locale}`);
-    await page.evaluate(() => document.fonts.ready);
-    const escapedText = await page.locator(".hero").evaluate((hero) => {
-      const bounds = hero.getBoundingClientRect();
-      const escaped: string[] = [];
-      const walker = document.createTreeWalker(hero, NodeFilter.SHOW_TEXT);
-      let node: Node | null;
-      while ((node = walker.nextNode())) {
-        if (!node.textContent?.trim()) continue;
-        const range = document.createRange();
-        range.selectNodeContents(node);
-        for (const rect of range.getClientRects()) {
-          if (rect.width > 0 && rect.height > 0 && (rect.top < bounds.top || rect.bottom > bounds.bottom)) {
-            escaped.push(node.textContent.trim());
-          }
-        }
-      }
-      return escaped;
-    });
-    expect(escapedText).toEqual([]);
-    await expect(page.locator(".hero-description")).toBeHidden();
-    expect(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight)).toBeTruthy();
-  }
-});
-
-test("home facts are complete statements in both languages", async ({ page }) => {
-  for (const [locale, expected] of [
-    ["en", ["Founded in 2019.", "38 members in Spring 2025-26.", "120+ CTF competitors."]],
-    ["mn", ["2019 онд байгуулагдсан.", "2025-2026 оны хавар 38 гишүүнтэй.", "CTF тэмцээнд 120+ оролцогчтой."]],
-  ] as const) {
-    await page.setViewportSize({ width: 280, height: 844 });
-    await page.goto(`/?lang=${locale}`);
-    await page.evaluate(() => document.fonts.ready);
-    const facts = page.locator(".hero-facts li");
-    await expect(facts).toHaveText(expected);
-    expect(await facts.evaluateAll((items) => items.every((item) => item.scrollWidth <= item.clientWidth))).toBeTruthy();
-  }
-});
-
-test("hero facts remain readable over the animated shield", async ({ page }, testInfo) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const [width, height] of [[312, 667], [740, 360], [1366, 900]]) {
-    await page.setViewportSize({ width, height });
-    await page.goto("/?lang=mn");
-    await expect(page.locator("html")).toHaveAttribute("lang", "mn");
-    await page.evaluate(() => document.fonts.ready);
-    const labels = await page.locator(".hero-facts li").evaluateAll((elements) =>
-      elements.map((element) => {
-        const rect = element.getBoundingClientRect();
-        return {
-          text: element.textContent,
-          color: getComputedStyle(element).color.match(/[\d.]+/g)!.map(Number).slice(0, 3),
-          x: rect.x, y: rect.y, width: rect.width, height: rect.height,
-        };
-      }),
-    );
-    await expect(page.locator(".hero-facts li").first()).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-    await expect(page.locator(".hero-facts li").first()).toHaveCSS(
-      "color",
-      await page.locator(".hero-description").evaluate((element) => getComputedStyle(element).color),
-    );
-    await page.addStyleTag({ content: ".hero-facts li, .hero-facts li::before, .hero-facts strong { color: transparent !important; }" });
-    await expect(page.locator(".hero-facts li").first()).toHaveCSS("color", "rgba(0, 0, 0, 0)");
-    const screenshot = await page.screenshot();
-    const settledLabels = await page.locator(".hero-facts li").evaluateAll((elements) => elements.map((element) => {
-      const rect = element.getBoundingClientRect();
-      return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
-    }));
-    const image = await sharp(screenshot).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-    for (const [index, item] of labels.entries()) {
-      const label = { ...item, ...settledLabels[index] };
-      expect(label.y).toBeGreaterThanOrEqual(64);
-      expect(label.y + label.height).toBeLessThanOrEqual(height);
-      let worst = 21;
-      let worstPixel: number[] = [];
-      for (let y = Math.ceil(label.y + 2); y < Math.floor(label.y + label.height - 2); y++) {
-        for (let x = Math.ceil(label.x + 2); x < Math.floor(label.x + label.width - 2); x++) {
-          const offset = (y * image.info.width + x) * image.info.channels;
-          const rgb = [...image.data.subarray(offset, offset + 3)];
-          const ratio = contrast(label.color, rgb);
-          if (ratio < worst) {
-            worst = ratio;
-            worstPixel = [x, y, ...rgb];
-          }
-        }
-      }
-      if (worst < 4.5) await testInfo.attach(`facts-background-${width}`, { body: screenshot, contentType: "image/png" });
-      expect(worst, `${width}px: ${label.text}, foreground ${label.color}, pixel ${worstPixel}, image ${image.info.width}x${image.info.height}`).toBeGreaterThanOrEqual(4.5);
+test("home hero fills the first screen and the page continues to the footer", async ({ page }) => {
+  for (const [width, height] of [[1366, 900], [1366, 570], [390, 844], [320, 640]]) {
+    for (const locale of ["en", "mn"] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto(`/?lang=${locale}`);
+      await page.evaluate(() => document.fonts.ready);
+      const layout = await page.evaluate(() => {
+        const hero = document.querySelector(".hero")!.getBoundingClientRect();
+        return { hero: hero.height, page: document.documentElement.scrollHeight, viewport: innerHeight };
+      });
+      // The floating header pill takes 72px (60px plus its 12px float gap).
+      expect(layout.hero).toBeGreaterThanOrEqual(layout.viewport - 72 - 1);
+      expect(layout.page).toBeGreaterThan(layout.viewport * 3);
+      await expect(page.locator(".home-number")).toHaveCount(4);
+      await expect(page.locator(".home-programs .program-row")).toHaveCount(3);
+      await expect(page.locator(".home-spotlight h2")).toBeVisible();
+      await expect(page.locator(".site-footer")).toHaveCount(1);
+      await expectNoOverflow(page);
     }
   }
+});
+
+test("home motion stops for reduced motion and leaves every number final", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator(".home-number strong")).toHaveText(["2019", "38", "120+", "40+"]);
+  await expect(page.locator('[data-reveal="pending"]')).toHaveCount(0);
+  await expect(page.locator("html")).not.toHaveClass(/\blenis\b/);
+  await expect(page.locator(".marquee-track").first()).toHaveCSS("animation-name", "none");
+  await expect(page.locator('.marquee-group[aria-hidden="true"]').first()).toBeHidden();
+});
+
+test("home sections reveal and count up as they scroll into view", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveClass(/\blenis\b/);
+  const pending = page.locator('[data-reveal="pending"]');
+  expect(await pending.count()).toBeGreaterThan(0);
+  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y < height; y += 400) {
+    await page.mouse.wheel(0, 400);
+    await page.waitForTimeout(60);
+  }
+  await expect(pending).toHaveCount(0);
+  await expect(page.locator(".home-number strong")).toHaveText(["2019", "38", "120+", "40+"]);
 });
 
 test("inactive archive counts meet AA contrast", async ({ page }) => {
@@ -342,31 +301,33 @@ test("narrow programme descriptions use the full reading column", async ({ page 
     for (const locale of ["en", "mn"]) {
       await page.goto(`/about?lang=${locale}`);
       await page.evaluate(() => document.fonts.ready);
-      const cards = await page.locator(".program-card").evaluateAll((elements) => elements.map((card) => {
-        const copy = card.querySelector(".program-copy")!.getBoundingClientRect();
-        const arrow = card.querySelector(".program-arrow")?.getBoundingClientRect();
-        const heading = card.querySelector("h3")!;
+      const rows = await page.locator(".program-row").evaluateAll((elements) => elements.map((row) => {
+        const copy = row.querySelector(".program-row-copy")!.getBoundingClientRect();
+        const media = row.querySelector(".program-row-media")?.getBoundingClientRect();
+        const heading = row.querySelector("h3")!;
         return {
           width: copy.width,
-          unusedWidth: card.getBoundingClientRect().width - copy.width,
-          arrowBottom: arrow?.bottom,
+          unusedWidth: row.getBoundingClientRect().width - copy.width,
+          mediaBottom: media?.bottom,
           copyTop: copy.top,
           headingHeight: heading.getBoundingClientRect().height,
           headingLineHeight: parseFloat(getComputedStyle(heading).lineHeight),
         };
       }));
-      for (const card of cards) {
-        expect(card.width).toBeGreaterThanOrEqual(220);
-        expect(card.unusedWidth).toBeLessThanOrEqual(42);
-        expect(card.headingHeight).toBeLessThanOrEqual(card.headingLineHeight + 1);
-        if (card.arrowBottom !== undefined) expect(card.arrowBottom).toBeLessThanOrEqual(card.copyTop);
+      expect(rows).toHaveLength(3);
+      for (const row of rows) {
+        expect(row.width).toBeGreaterThanOrEqual(220);
+        expect(row.unusedWidth).toBeLessThanOrEqual(1);
+        expect(row.headingHeight).toBeLessThanOrEqual(row.headingLineHeight + 1);
+        // On a phone the photo sits above the words, not beside them.
+        if (row.mediaBottom !== undefined) expect(row.mediaBottom).toBeLessThanOrEqual(row.copyTop);
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     }
   }
 });
 
-test("admin controls have 44px targets and dark native form controls", async ({ page }) => {
+test("admin controls have 44px targets and light native form controls", async ({ page }) => {
   await page.goto("/admin");
   await page.locator("#admin-password").fill("test-only-admin-password");
   await page.locator(".admin-login-form button").click();
@@ -388,8 +349,8 @@ test("admin controls have 44px targets and dark native form controls", async ({ 
       expect(target.width, target.name).toBeGreaterThanOrEqual(44);
       expect(target.height, target.name).toBeGreaterThanOrEqual(44);
     }
-    await expect(page.locator("#event-date")).toHaveCSS("color-scheme", "dark");
-    await expect(page.locator("#event-end-date")).toHaveCSS("color-scheme", "dark");
+    await expect(page.locator("#event-date")).toHaveCSS("color-scheme", "light");
+    await expect(page.locator("#event-end-date")).toHaveCSS("color-scheme", "light");
     await page.locator("#event-date").focus();
     await expect(page.locator("#event-date")).toHaveCSS("outline-style", "solid");
   }
@@ -402,12 +363,18 @@ test("About keeps its photo and one-column content within the page budget", asyn
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator(".about-opening-photo img")).toHaveAttribute("alt", dictionaries[locale].gallery.items["mnsec-2026"].alt);
     await expect(page.locator(".about-opening-photo .gallery-tile-caption")).toHaveCount(0);
-    await expect(page.locator(".about-opening-photo .about-gallery-status")).toHaveText(dictionaries[locale].gallery.comingSoon);
+    await expect(page.locator(".about-opening-photo .about-gallery-status")).toHaveText(dictionaries[locale].gallery.morePhotos);
     await expect(page.locator('.about-opening-photo a[href^="/gallery"]')).toHaveCount(0);
-    await expect(page.locator(".program-card")).toHaveCount(3);
-    const dimensions = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, height: document.documentElement.scrollHeight }));
+    await expect(page.locator(".program-row")).toHaveCount(3);
+    // The budget is for About's own content; the shared footer is excluded.
+    // It allows the full-width photo and program rows of the redesign, and
+    // still catches a section that sprawls.
+    const dimensions = await page.evaluate(() => ({
+      width: document.documentElement.scrollWidth,
+      height: document.querySelector("main")!.getBoundingClientRect().bottom + window.scrollY,
+    }));
     expect(dimensions.width).toBe(1366);
-    expect(dimensions.height).toBeLessThanOrEqual(3500);
+    expect(dimensions.height).toBeLessThanOrEqual(4900);
   }
 });
 
@@ -489,12 +456,12 @@ test("about, events, and posts open on their own content", async ({ page }) => {
   }
 });
 
-test("public pages use charcoal layers without dotted shield marks", async ({ page }) => {
+test("public pages use light layers without dotted shield marks", async ({ page }) => {
   for (const route of ["about", "events", "posts"] as const) {
     for (const locale of ["en", "mn"] as const) {
       await page.goto(`/${route}?lang=${locale}`);
       const root = page.locator(".public-page");
-      await expect(root).toHaveCSS("--surface", "#161616");
+      await expect(root).toHaveCSS("--surface", "#f8f9fc");
       if (route === "about") {
         await expect(page.locator(".about-details p").first()).toHaveCSS("font-size", "16px");
         await expect(page.locator(".join-inner h2")).toHaveAttribute(
@@ -503,33 +470,34 @@ test("public pages use charcoal layers without dotted shield marks", async ({ pa
         );
         await expect(page.locator(".join-inner > p")).toHaveText(dictionaries[locale].join.body);
       } else if (route === "events") {
-        await expect(page.locator(".events-hero > p")).toHaveCSS("font-size", "17px");
-        await expect(page.locator(".year-grid button").first()).toHaveCSS("font-size", "13px");
-        await expect(page.locator(".event-preview-open").first()).toHaveCSS("font-size", "13.5px");
+        await expect(page.locator(".events-hero > p")).toHaveCSS("font-size", "18px");
+        await expect(page.locator(".year-grid button").first()).toHaveCSS("font-size", "14px");
+        await expect(page.locator(".event-preview-open").first()).toHaveCSS("font-size", "14px");
       } else {
-        await expect(page.locator(".posts-hero > p")).toHaveCSS("font-size", "17px");
+        await expect(page.locator(".posts-hero > p")).toHaveCSS("font-size", "18px");
         await expect(page.locator(".facebook-post-message").first()).toHaveCSS("font-size", "14.5px");
       }
-      await expect(root).toHaveCSS("--surface-2", "#202020");
-      await expect(root).toHaveCSS("--fg-4", "#a8a8a8");
+      await expect(root).toHaveCSS("--surface-2", "#f1f3f8");
+      await expect(root).toHaveCSS("--fg-4", "#54575f");
       const header = page.locator(".page-hero, .events-hero, .posts-hero");
       const motifMask = await header.evaluate((element) => getComputedStyle(element, "::after").maskImage);
       expect(motifMask).toBe("none");
       const screenshot = await page.screenshot({ fullPage: true });
       expect((await sharp(screenshot).metadata()).width).toBe(page.viewportSize()!.width);
-      for (const background of [[16, 16, 16], [22, 22, 22], [32, 32, 32], [38, 38, 38]]) {
-        expect(contrast([168, 168, 168], background)).toBeGreaterThanOrEqual(4.5);
-        expect(contrast([112, 112, 112], background)).toBeGreaterThanOrEqual(3);
+      for (const background of [[248, 249, 252], [241, 243, 248], [232, 235, 242]]) {
+        expect(contrast([84, 87, 95], background)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast([125, 130, 140], background)).toBeGreaterThanOrEqual(3);
       }
       if (route === "events") {
         const filter = page.locator(".year-grid button").last();
         await filter.click();
         await expect(filter).toHaveAttribute("aria-pressed", "true");
-        await expect(filter).toHaveCSS("background-color", "rgb(38, 38, 38)");
-        await expect(filter).toHaveCSS("border-bottom-color", "rgb(0, 201, 80)");
-        await expect(page.locator(".event-card").first()).toHaveCSS("background-color", "rgb(22, 22, 22)");
+        // The chosen year is a filled ink pill.
+        await expect(filter).toHaveCSS("background-color", "rgb(18, 19, 23)");
+        await expect(filter).toHaveCSS("color", "rgb(255, 255, 255)");
+        await expect(page.locator(".event-card").first()).toHaveCSS("background-color", "rgb(248, 249, 252)");
       } else if (route === "posts") {
-        await expect(page.locator(".facebook-post-card").first()).toHaveCSS("background-color", "rgb(22, 22, 22)");
+        await expect(page.locator(".facebook-post-card").first()).toHaveCSS("background-color", "rgb(248, 249, 252)");
         const bandState = await page.evaluate(() => {
           const section = document.querySelector(".posts-section");
           if (!section) throw new Error("Selected posts section is missing.");
@@ -542,6 +510,32 @@ test("public pages use charcoal layers without dotted shield marks", async ({ pa
   for (const route of ["/", "/admin"]) {
     await page.goto(route);
     await expect(page.locator(".public-page")).toHaveCount(0);
-    await expect(page.locator("html")).toHaveCSS("--surface", "#141414");
+    await expect(page.locator("html")).toHaveCSS("--surface", "#f8f9fc");
+  }
+});
+
+test("an unknown address gets the site's own 404 page", async ({ page }) => {
+  for (const width of [320, 1366]) {
+    await page.setViewportSize({ width, height: 844 });
+    const response = await page.goto("/no-such-page");
+    expect(response?.status()).toBe(404);
+    await expect(page.locator(".site-header")).toBeVisible();
+    await expect(page.locator("h1")).toHaveText(dictionaries.en.notFound.title);
+    await expect(page.locator(".not-found-page .button-primary")).toHaveAttribute("href", "/");
+    await expect(page.locator(".site-footer")).toHaveCount(1);
+    await expectNoOverflow(page);
+  }
+});
+
+test("images are cached for a day and pages never are", async ({ request }) => {
+  for (const image of ["/gallery/mnsec-2026.webp", "/events/banksec-7.webp", "/ccs-logo-96.webp"]) {
+    const response = await request.get(image);
+    expect(response.status(), image).toBe(200);
+    expect(response.headers()["cache-control"], image).toContain("max-age=86400");
+  }
+  // A cache rule that matched `/events` itself would freeze the page.
+  for (const page of ["/", "/events", "/posts", "/about"]) {
+    const response = await request.get(page);
+    expect(response.headers()["cache-control"] ?? "", page).not.toContain("max-age=86400");
   }
 });

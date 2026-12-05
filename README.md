@@ -6,7 +6,8 @@ The CCS (Computer / Communication / Security) Club site for `sict-ccs.club`.
 
 - Next.js 16 App Router with Turbopack
 - React 19 and TypeScript
-- Tailwind CSS 4 with a custom CSS design system
+- Plain CSS: `src/app/globals.css` imports the per-area files in
+  `src/app/styles/` in a fixed order, so later files override earlier ones
 
 ## Run locally
 
@@ -46,11 +47,11 @@ The browser test server uses dummy credentials and temporary event and Facebook
 post files, never the files in `data/`. It covers navigation, language switching, the gallery
 viewer, login, draft recovery after session expiry, event conflicts and CRUD.
 Visual regressions also check server-error retry, contrast over a worst-case
-hero background, inactive year counts, 44px admin targets, dark native controls,
+hero background, inactive year counts, 44px admin targets, light native controls,
 gallery lead sizing, narrow programme rows, the desktop About-page budget,
-charcoal page layers and the swipeable event archive. Archive previews work with
-touch, arrow keys and previous/next buttons; each opens full details in a
-keyboard-dismissable dialog.
+light page layers and the event archive grid. Every archived event and every
+post shows at once in a grid; each event opens full details, and each post
+its full text, in a keyboard-dismissable dialog.
 Recovery tests corrupt and restore only the isolated test store; their expected
 server-error logs do not indicate a failure when the tests pass.
 Unit tests cover gallery validation, event writes and revisions, sessions,
@@ -62,8 +63,10 @@ install the prebuilt binaries instead.
 
 ## Routes
 
-- `/`: bilingual landing page. One screen, no scroll: the matrix logo hero, the
-  club's proposition, and its founding year, membership and competition turnout
+- `/`: bilingual scrolling landing page: a particle-field hero, a moving wall
+  of member photos, the club in one sentence with its numbers, the three
+  programs, the current or latest event, the latest Facebook posts and the
+  join call
 - `/about`: the club's story, its statistics, photographs of members at real
   events, the programs it runs, and the join call
 - `/events`: compact event archive with featured, upcoming and year-filtered
@@ -72,6 +75,11 @@ install the prebuilt binaries instead.
 - `/admin`: private event and Facebook-post publishing interface; it is never indexed
 
 ## Publishing events without editing source
+
+The public `/events` page moves an event's status forward from its dates in
+Ulaanbaatar time: it shows as ongoing from its start date and as ended after
+its last day, even if nobody edits it. An admin can still mark an event ended
+early; dates never move a status backwards.
 
 The admin area stores validated event records in `data/events.json`. A club
 administrator can create, edit and delete events through `/admin`; the public
@@ -115,9 +123,8 @@ mounted somewhere other than `data/events.json`. See [Storage](#storage).
 ## Publishing selected Facebook posts
 
 `/posts` shows Page-post snapshots chosen in `/admin` in the selected-post
-carousel. It also shows recent Page posts containing `#ccsinfo` in the
-Information section, whether or not an administrator selected them for the
-carousel. The automatic check scans the Page's 25 most recent posts. Keep older
+grid. It also shows recent Page posts containing `#ccsinfo` in the
+Information section, whether or not an administrator selected them. The automatic check scans the Page's 25 most recent posts. Keep older
 tagged posts selected if they must remain in Information. The marker stays in
 the original Facebook text. The Page connection is configured as a server-side
 secret below.
@@ -185,21 +192,55 @@ uploaded through the admin: a new image still has to be added under
 
 ## Design decisions
 
-Design read: a bilingual student security archive for MUST students, using the
-club's dark editorial visual language. Dials: ENERGY 2 / RHYTHM 2 / MOTION 1.
+Design read: a bilingual student security club site for MUST students: light,
+open and large, with motion that makes the club feel active. The look takes
+its cues from `antigravity.google` (a white ground, big light-weight headings,
+pill buttons, rounded media, a particle-field hero and a giant footer
+wordmark), carried out in the club's own name, logo and colours rather than
+Google's.
 
-The dark palette follows the club's cybersecurity identity and the supplied
-`haruulzangi.mn` reference. Green is reserved for actions and real event status,
-so it remains a signal rather than decoration. The event archive uses compact
+- Palette: a white ground with near-black ink (`#121317`) and pale cool-grey
+  panels (`#f8f9fc`, `#f1f3f8`, `#e8ebf2`); the logo's own blue and green are
+  the accents. There is no black background anywhere.
+- The header is a floating glass pill, pinned 12px from the top on every
+  page. `body` clips sideways overflow with `overflow-x: clip`, not `hidden`:
+  `hidden` makes the body a scroll container and the sticky header then
+  scrolls away with the page.
+- The particle fields (`src/components/motion/particle-field.tsx`) use the
+  logo's blue and green. With `logo`, the dashes also fly in and
+  settle into the CCS shield, sampled at run time from `public/ccs-logo-96.webp` (a 96px copy of
+  `ccs-logo.png`, which is 592px and 56KB; every on-page use is 30–48px)
+  (dark pixels become dashes along the outline and circuit lines, coloured
+  pixels a light hatch). It shows on About, Posts and the join panel at 900px
+  and wider; Events keeps plain rings because its numbers fill that space.
+  If the logo file changes, the pattern follows. Text green is the darker
+  `#007a35`, which keeps 4.5:1 on every panel; the bright `#00c950` is only for
+  marks and large text.
+- Golos Text is loaded as a variable font so text can sit at weight 450 and headings at 600–650. The event archive uses compact
 cards and year filters because the content is an archive, not a marketing
-funnel. Motion is limited to the logo matrix and short interaction transitions,
-with a reduced-motion fallback. The layout uses real event content, local event
-imagery, and photographs of actual members rather than decorative illustration.
+funnel. The layout uses real event content, local event imagery, and
+photographs of actual members rather than decorative illustration.
 
-The home page is deliberately a single non-scrolling screen: it states what the
-club is and carries its founding year, membership and competition turnout, then
-sends the visitor to `/about` or to the join link. Everything that needs
-scrolling lives on `/about` and `/events`.
+### Motion
+
+- Smooth scrolling comes from [Lenis](https://github.com/darkroomengineering/lenis)
+  (`src/components/motion/smooth-scroll.tsx`). Dialogs pause it, and nested
+  scrollers opt out with `data-lenis-prevent`.
+- `Reveal`, `CountUp` and `Marquee` in `src/components/motion/` handle scroll
+  reveals, numbers counting up and the drifting photo rows. Content is hidden
+  only after hydration and only below the fold, so the server HTML and
+  no-JavaScript visitors see everything.
+- Links between pages use `TransitionLink`
+  (`src/components/motion/transition-link.tsx`), which starts a browser view
+  transition from the click and waits (at most 600ms) for the new route to
+  commit. A root `<ViewTransition>` was tried and dropped: it briefly showed
+  streamed content twice on first loads. First loads, hash links and browser
+  back/forward are instant.
+- Anyone with `prefers-reduced-motion: reduce` gets a still site: no smooth
+  scrolling, reveals, counting, drifting rows, moving particles or page
+  crossfades. The final numbers and every photo stay visible.
+- The particle fields follow the pointer, and pause whenever they are off
+  screen or the tab is hidden.
 
 ## Statistics ownership
 

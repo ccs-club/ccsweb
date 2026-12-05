@@ -9,7 +9,8 @@ const draft = {
   titleMn: "Туршилтын арга хэмжээ",
   summary: "Test fixture, not public content.",
   summaryMn: "Туршилтын мэдээлэл.",
-  date: "2026-10-02",
+  // Always in the future: the public page ends events whose dates have passed.
+  date: `${new Date().getUTCFullYear() + 1}-10-02`,
   status: "upcoming",
   tags: [],
   featured: false,
@@ -86,7 +87,7 @@ test("locale controls and navigation reach real routes", async ({ page, isMobile
 test("the gallery page is unavailable and About keeps the photo without a dead link", async ({ page }) => {
   for (const locale of ["en", "mn"] as const) {
     await page.goto(`/about?lang=${locale}`);
-    await expect(page.locator(".about-opening-photo .about-gallery-status")).toHaveText(dictionaries[locale].gallery.comingSoon);
+    await expect(page.locator(".about-opening-photo .about-gallery-status")).toHaveText(dictionaries[locale].gallery.morePhotos);
     await expect(page.locator('.about-opening-photo a[href^="/gallery"]')).toHaveCount(0);
     await expect(page.locator('nav a[href^="/gallery"]')).toHaveCount(0);
 

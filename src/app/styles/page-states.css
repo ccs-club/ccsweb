@@ -1,0 +1,53 @@
+.events-state {
+  min-height: 55vh;
+  padding-top: 120px;
+  padding-bottom: 120px;
+  text-align: center;
+}
+
+.events-state h1 {
+  margin: 0;
+  font-size: clamp(26px, 4vw, 42px);
+  font-weight: 400;
+}
+
+.events-state p {
+  margin: 16px auto 0;
+  color: var(--fg-3);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.events-state .button {
+  margin-top: 26px;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+.about-opening {
+  display: grid;
+  max-width: 900px;
+  padding-top: 64px;
+  padding-bottom: 56px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "heading"
+    "photo"
+    "story"
+    "stats";
+  gap: clamp(32px, 4vw, 48px);
+  align-items: start;
+}
